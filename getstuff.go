@@ -150,13 +150,19 @@ func getUsers(client *http.Client, baseurl string, token string, cachefolder str
 	}
 }
 
-func getUsersPage(client *http.Client, baseurl string, token string, cursor string) ([]ArtifactoryUser, string, error) {
-	var url string
+func getStuffPageUrl(baseurl string, resource string, cursor string) string {
+	pageUrl := fmt.Sprintf("%s/access/api/v2/%s", baseurl, resource)
 	if cursor == "" {
-		url = fmt.Sprintf("%s/access/api/v2/users", baseurl)
-	} else {
-		url = fmt.Sprintf("%s/access/api/v2/users?cursor=%s", baseurl, cursor)
+		return pageUrl
 	}
+
+	query := url.Values{}
+	query.Set("cursor", cursor)
+	return pageUrl + "?" + query.Encode()
+}
+
+func getUsersPage(client *http.Client, baseurl string, token string, cursor string) ([]ArtifactoryUser, string, error) {
+	url := getStuffPageUrl(baseurl, "users", cursor)
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
@@ -243,12 +249,7 @@ func getGroups(client *http.Client, baseurl string, token string, cachefolder st
 }
 
 func getGroupsPage(client *http.Client, baseurl string, token string, cursor string) ([]ArtifactoryGroup, string, error) {
-	var url string
-	if cursor == "" {
-		url = fmt.Sprintf("%s/access/api/v2/groups", baseurl)
-	} else {
-		url = fmt.Sprintf("%s/access/api/v2/groups?cursor=%s", baseurl, cursor)
-	}
+	url := getStuffPageUrl(baseurl, "groups", cursor)
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
@@ -479,12 +480,7 @@ func getPermissions(client *http.Client, baseurl string, token string, cachefold
 }
 
 func getPermissionsPage(client *http.Client, baseurl string, token string, cursor string) ([]ArtifactoryPermission, string, error) {
-	var url string
-	if cursor == "" {
-		url = fmt.Sprintf("%s/access/api/v2/permissions", baseurl)
-	} else {
-		url = fmt.Sprintf("%s/access/api/v2/permissions?cursor=%s", baseurl, cursor)
-	}
+	url := getStuffPageUrl(baseurl, "permissions", cursor)
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
